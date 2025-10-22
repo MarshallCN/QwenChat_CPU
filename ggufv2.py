@@ -106,7 +106,28 @@ def start_new_session(sessions):
     sessions = list(sessions or []) + [msg_id]
     return [], [], "", msg_id, gr.update(choices=sessions, value=msg_id), sessions
 
-
+def delete_session(msg_id, sessions):
+    """Delete the currently selected session directory and refresh the list."""
+    # Remove directory for current session
+    if msg_id:
+        try:
+            shutil.rmtree(_as_dir(BASE_MSG_DIR, msg_id), ignore_errors=True)
+        except Exception:
+            pass
+    # Re-scan sessions on disk
+    if BASE_MSG_DIR.exists():
+        sess = [p.name for p in BASE_MSG_DIR.iterdir() if p.is_dir()]
+    else:
+        sess = []
+    sess.sort(reverse=True)
+    if sess:
+        new_id = sess[0]
+        msgs = _load_latest(new_id)
+        chat_hist = visible_chat(msgs)
+        return msgs, chat_hist, "", new_id, gr.update(choices=sess, value=new_id), sess
+    else:
+        return [], [], "", "", gr.update(choices=[], value=None), []
+        
 def export_messages_to_json(messages, msg_id):
     base = Path("/data/exports") if Path("/data").exists() else Path("./exports")
     base.mkdir(parents=True, exist_ok=True)
@@ -206,6 +227,7 @@ with gr.Blocks(title="Qwen GGUF — multi-session") as demo:
 
             session_list = gr.Radio(choices=[], value=None, label="Conversations", interactive=True)
             new_btn = gr.Button("New session", variant="secondary")
+            del_btn = gr.Button("Delete session", variant="stop")
             dl_btn = gr.Button("Download JSON", variant="secondary")
             dl_file = gr.File(label="", interactive=False, visible=False)
 
@@ -243,6 +265,12 @@ with gr.Blocks(title="Qwen GGUF — multi-session") as demo:
     new_btn.click(
         start_new_session,
         inputs=[sessions],
+        outputs=[messages, chat, user_box, msg_id, session_list, sessions],
+    )
+
+    del_btn.click(
+        delete_session,
+        inputs=[msg_id, sessions],
         outputs=[messages, chat, user_box, msg_id, session_list, sessions],
     )
 
