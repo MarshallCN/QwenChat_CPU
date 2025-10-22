@@ -83,31 +83,31 @@ def on_send(user_text, messages, sys_prompt, temperature, top_p, max_new_tokens,
     prompt = render_qwen(messages, add_generation_prompt=True)
 
     result = None
-try:
-    # Preferred: explicit completion API (returns dict)
-    result = model.create_completion(
-        prompt=prompt,
-        temperature=float(temperature),
-        top_p=float(top_p),
-        max_tokens=int(max_new_tokens),
-        repeat_penalty=float(repetition_penalty),
-        stop=STOP_TOKENS,
-    )
-    reply = result['choices'][0]['text'].strip()
-except Exception:
-    # Fallback: __call__ API (may return str or dict depending on version)
-    _out = model(
-        prompt,
-        temperature=float(temperature),
-        top_p=float(top_p),
-        max_tokens=int(max_new_tokens),
-        repeat_penalty=float(repetition_penalty),
-        stop=STOP_TOKENS,
-    )
-    if isinstance(_out, dict):
-        reply = _out.get('choices', [{}])[0].get('text', '').strip()
-    else:
-        reply = str(_out).strip()
+    try:
+        # Preferred: explicit completion API (returns dict)
+        result = model.create_completion(
+            prompt=prompt,
+            temperature=float(temperature),
+            top_p=float(top_p),
+            max_tokens=int(max_new_tokens),
+            repeat_penalty=float(repetition_penalty),
+            stop=STOP_TOKENS,
+        )
+        reply = result['choices'][0]['text'].strip()
+    except Exception:
+        # Fallback: __call__ API (may return str or dict depending on version)
+        _out = model(
+            prompt,
+            temperature=float(temperature),
+            top_p=float(top_p),
+            max_tokens=int(max_new_tokens),
+            repeat_penalty=float(repetition_penalty),
+            stop=STOP_TOKENS,
+        )
+        if isinstance(_out, dict):
+            reply = _out.get('choices', [{}])[0].get('text', '').strip()
+        else:
+            reply = str(_out).strip()
 
 
     # 3) append assistant
