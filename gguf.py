@@ -5,48 +5,22 @@ from pathlib import Path
 from datetime import datetime
 
 import gradio as gr
-from huggingface_hub import snapshot_download
-from ctransformers import AutoModelForCausalLM
+from huggingface_hub import hf_hub_download
 
-# ---------- Runtime knobs ----------
-os.environ.setdefault("HF_HUB_ENABLE_HF_TRANSFER", "1")
+model = Llama.from_pretrained(
+	repo_id="bartowski/Qwen2.5-0.5B-Instruct-GGUF",
+	filename="Qwen2.5-0.5B-Instruct-Q4_K_M.gguf",
+)
 
-REPO_ID = "Qwen/Qwen2.5-0.5B-Instruct-GGUF"
-GGUF_FILE = "qwen2.5-0.5b-instruct-q4_0.gguf" 
-DEFAULT_CONTEXT = 4096
-DEFAULT_THREADS = int(os.getenv("NUM_THREADS", "2"))
-
-# ---------- Model download & load ----------
-def download_single_gguf(repo_id: str, filename: str) -> tuple[Path, str]:
-    local_dir = snapshot_download(
-        repo_id,
-        allow_patterns=[filename],          # ⭐ 只下载指定文件
-        local_dir="./models/qwen25_0_5b",   # 你也可以换成自己的目录
-        local_dir_use_symlinks=False        # ⭐ Windows 推荐关掉软链
-    )
-    return Path(local_dir), filename
-
-MODEL_DIR, MODEL_FILE = download_single_gguf(REPO_ID, GGUF_FILE)
-
-# 尝试自动识别架构（不传 model_type），老版本不行再回退 "qwen"
-try:
-    model = AutoModelForCausalLM.from_pretrained(
-        str(MODEL_DIR),
-        model_file=MODEL_FILE,
-        gpu_layers=0,                 # CPU-only
-        context_length=DEFAULT_CONTEXT,
-        threads=DEFAULT_THREADS,
-    )
-except Exception:
-    # 回退：有些 ctransformers 需要显式 model_type
-    model = AutoModelForCausalLM.from_pretrained(
-        str(MODEL_DIR),
-        model_file=MODEL_FILE,
-        model_type="qwen",            # 某些版本识别不到 qwen2，用 qwen 也能跑
-        gpu_layers=0,
-        context_length=DEFAULT_CONTEXT,
-        threads=DEFAULT_THREADS,
-    )
+assistant_name = "Nova"; 
+user_name = "Marshall"
+persona = f"""
+- Your name is {assistant_name}.
+- Address the user as "{user_name}" when appropriate.
+- Do NOT prefix.
+- Output Markdown; code in fenced blocks with a language tag.
+- Answer concisely, but do return give empty feedback.
+""".strip()
 # ---------- Qwen chat template (no tools) ----------
 def render_qwen(messages, add_generation_prompt=True) -> str:
     """
@@ -60,7 +34,7 @@ def render_qwen(messages, add_generation_prompt=True) -> str:
         sys_txt = messages[0]["content"]
         rest = messages[1:]
     else:
-        sys_txt = "You are Qwen, a helpful assistant."
+        sys_txt = persona
         rest = messages
 
     parts = [f"<|im_start|>system\n{sys_txt}<|im_end|>\n"]
@@ -131,8 +105,8 @@ def on_download(messages):
     return str(fpath)
 
 # ---------- UI ----------
-with gr.Blocks(title="Qwen 0.5B (CPU, GGUF via ctransformers)") as demo:
-    gr.Markdown("## 🧠 Qwen 0.5B Instruct (CPU · GGUF · ctransformers)")
+with gr.Blocks(title="Qwen Chat") as demo:
+    gr.Markdown("## 🧠 Qwen Chat")
 
     with gr.Row():
         with gr.Column(scale=3):
