@@ -111,7 +111,8 @@ def delete_session(msg_id, sessions):
     # Remove directory for current session
     if msg_id:
         try:
-            shutil.rmtree(_as_dir(BASE_MSG_DIR, msg_id), ignore_errors=True)
+            os.chmod(_as_dir(BASE_MSG_DIR, msg_id), stat.S_IWRITE)
+            shutil.rmtree(_as_dir(BASE_MSG_DIR, msg_id), ignore_errors=False)
         except Exception:
             pass
     # Re-scan sessions on disk
@@ -136,7 +137,6 @@ def export_messages_to_json(messages, msg_id):
     path = base / fname
     path.write_text(json.dumps(messages or [], ensure_ascii=False, indent=2), encoding="utf-8")
     return str(path)
-
 
 def on_click_download(messages, msg_id):
     path = export_messages_to_json(messages, msg_id)
