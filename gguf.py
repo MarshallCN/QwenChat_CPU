@@ -3,6 +3,7 @@ import os
 import json
 from pathlib import Path
 from datetime import datetime
+from llama_cpp import Llama
 
 import gradio as gr
 from huggingface_hub import hf_hub_download
