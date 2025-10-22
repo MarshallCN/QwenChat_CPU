@@ -106,15 +106,29 @@ def start_new_session(sessions):
     sessions = list(sessions or []) + [msg_id]
     return [], [], "", msg_id, gr.update(choices=sessions, value=msg_id), sessions
 
+
+def _on_rm_error(func, path, exc_info):
+    try:
+        if os.name == "nt":                    # Windows
+            os.chmod(path, stat.S_IWRITE)      # 去掉只读
+        else:                                  # Linux / macOS
+            mode = os.stat(path).st_mode
+            os.chmod(
+                path,
+                mode | stat.S_IRUSR | stat.S_IWUSR | stat.S_IXUSR  # 给所有者加 r,w,x
+            )
+        func(path)                              # 重试原操作，如 os.remove 或 os.rmdir
+    except Exception:
+        pass
+        
 def delete_session(msg_id, sessions):
     """Delete the currently selected session directory and refresh the list."""
     # Remove directory for current session
     if msg_id:
         try:
-            os.chmod(_as_dir(BASE_MSG_DIR, msg_id), stat.S_IWRITE)
-            shutil.rmtree(_as_dir(BASE_MSG_DIR, msg_id), ignore_errors=False)
+            shutil.rmtree(_as_dir(BASE_MSG_DIR, msg_id), onerror=_on_rm_error)
         except Exception:
-            pass
+            shutil.rmtree(_as_dir(BASE_MSG_DIR, msg_id), ignore_errors=True)
     # Re-scan sessions on disk
     if BASE_MSG_DIR.exists():
         sess = [p.name for p in BASE_MSG_DIR.iterdir() if p.is_dir()]
