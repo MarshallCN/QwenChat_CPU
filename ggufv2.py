@@ -20,9 +20,7 @@ model = Llama.from_pretrained(
 
 assistant_name = "Nova"
 user_name = "Marshall"
-persona = f"""
-Your name is {assistant_name}. Address the user as "{user_name}". Use Markdown; put code in fenced blocks with a language tag. Be concise but never give empty feedback.
-""".strip()
+persona = f"""Your name is {assistant_name}. Address the user as "{user_name}". Use Markdown; put code in fenced blocks with a language tag. Be concise but never give empty feedback.""".strip()
 
 # Where each conversation (session) persists its messages
 BASE_MSG_DIR = Path("./msgs/msgs_QwenGGUF")
@@ -190,7 +188,7 @@ def on_send(user_text: str,
 
 # ===================== UI =====================
 with gr.Blocks(title="Qwen GGUF — multi-session") as demo:
-    gr.Markdown("## 🧠 Qwen Chat (GGUF, multi-session)")
+    gr.Markdown("## 🧠 Qwen Chat")
 
     with gr.Row():
         with gr.Column(scale=3):
