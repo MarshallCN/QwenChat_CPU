@@ -133,8 +133,7 @@ with gr.Blocks(title="Qwen Chat") as demo:
             sys_prompt = gr.Textbox(
                 label="System prompt",
                 value=(
-                    "You are Qwen, a helpful assistant named Nova. "
-                    "Use concise British English. Output Markdown."
+                   persona
                 ),
                 lines=6,
                 show_label=True,
