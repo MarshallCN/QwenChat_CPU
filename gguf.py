@@ -16,11 +16,11 @@ model = Llama.from_pretrained(
 assistant_name = "Nova"; 
 user_name = "Marshall"
 persona = f"""
-- Your name is {assistant_name}.
-- Address the user as "{user_name}" when appropriate.
-- Do NOT prefix.
-- Output Markdown; code in fenced blocks with a language tag.
-- Answer concisely, but do return give empty feedback.
+Your name is {assistant_name}.
+Address the user as "{user_name}" when appropriate.
+Do not add "Q:"/"A:" prefixes.
+Use Markdown; put code in fenced blocks with a language tag.
+Be concise but substantive; never give empty feedback.
 """.strip()
 # ---------- Qwen chat template (no tools) ----------
 def render_qwen(messages, add_generation_prompt=True) -> str:
