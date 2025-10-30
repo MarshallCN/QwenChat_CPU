@@ -19,7 +19,7 @@ model = Llama.from_pretrained(
 
 assistant_name = "Nova"
 user_name = "Marshall"
-persona = f"""Your name is {assistant_name}. Address the user as "{user_name}". Use Markdown; put code in fenced blocks with a language tag.""".strip()
+persona = f"""Your name is "{assistant_name}". Use Markdown; put code in fenced blocks with a language tag.""".strip()
 
 # Where each conversation (session) persists its messages
 BASE_MSG_DIR = Path("./msgs/msgs_QwenGGUF")
